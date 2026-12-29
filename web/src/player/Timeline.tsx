@@ -87,6 +87,9 @@ const MARKS = 22;
 // segments), and a timeline that grew with them would squeeze the picture above it. The waveform takes what the other
 // lanes leave (46 px with the change lane, as before; more without it, less with words).
 const HEIGHT = 105;
+// On a desk, without the project's own lanes, the waveform is a low strip (22 px with the change lane): the height goes
+// to the picture. The same zoomed in, or the zoom's buttons above would move from under the pointer.
+const LOW = 81;
 const SEG = 7;
 const WORDS = 18;
 const CHG = 11; // "what changed vs the previous version" lane
@@ -282,14 +285,14 @@ export default function Timeline({
     document.fonts?.ready.then(() => setFontsReady(true));
   }, []);
   const hasChg = !!(changes?.length || retimes?.length);
-  const height = HEIGHT;
   const band = views?.retention.length ? VIEWS : 0;
   // the notes lane's top: under the ruler, and under the viewers band while it shows
   const marksTop = PERF + RULER + band;
   const zoomed = !isFit(view, frames);
+  const height = phone || words?.length || segments?.length ? HEIGHT : LOW;
   // while zoomed the overview takes the foot, from the waveform like every other lane
   const over = zoomed ? OVER : 0;
-  const wave = HEIGHT - PERF - RULER - band - MARKS - (hasChg ? CHG : 0) - (segments?.length ? SEG : 0) - (words?.length ? WORDS : 0) - over;
+  const wave = height - PERF - RULER - band - MARKS - (hasChg ? CHG : 0) - (segments?.length ? SEG : 0) - (words?.length ? WORDS : 0) - over;
   const yWave = marksTop + MARKS + (hasChg ? CHG : 0);
 
   useLayoutEffect(() => {
@@ -1294,7 +1297,7 @@ export default function Timeline({
             onClear={onMarkClear}
             onEdge={onRangeEdge}
             onZoom={toTarget}
-            style={{ left: chipLeft(sa, sb, chipW, width), top: yWave + Math.max(2, wave - 23) }}
+            style={{ left: chipLeft(sa, sb, chipW, width), top: Math.min(yWave + Math.max(2, wave - 23), height - over - 21) }}
           />
         )}
         {hover && (label || tip) && (

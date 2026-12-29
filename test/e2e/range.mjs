@@ -171,10 +171,10 @@ try {
     await item.asElement().click();
     await page.waitForFunction(() => !document.querySelector('.menu'), { polling: 50, timeout: 3000 });
   };
-  // The playhead to frame f by a click on the waveform (the whole video on the timeline): no lane, no handle, no chip.
+  // The playhead to frame f by a click on the ruler (the whole video on the timeline): no lane, no chip.
   const seekTo = async (f) => {
     const tl = await timeline();
-    await page.mouse.click(xOf(tl, f), tl.y + 66);
+    await page.mouse.click(xOf(tl, f), tl.y + 20);
     await until(async () => (await shownFrame()) === f, `playhead on f${f}`);
   };
   // The player's where-menu: "Only the first frame, …" takes a range's end off (the head's × is Cancel).

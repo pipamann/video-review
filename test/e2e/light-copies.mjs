@@ -850,7 +850,7 @@ try {
       return { x: r.x, y: r.y, w: r.width, h: r.height };
     });
     const xOf = (f) => tl.x + ((f + 0.5) * tl.w) / N;
-    const y = tl.y + tl.h / 2;
+    const y = tl.y + tl.h - 8; // on the waveform, under the lanes
     await p.mouse.move(xOf(16), y);
     await p.mouse.down();
     let f = 16;
