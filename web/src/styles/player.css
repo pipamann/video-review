@@ -642,3 +642,25 @@
     min-height: 100%;
   }
 }
+
+/* full screen (useFullscreen.ts): the picture alone; while a note is written, the notes' panel beside it */
+.player.full {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'stage';
+  height: 100%;
+}
+.player.full > :is(.topbar, .dock),
+.player.full:not(.writing) > .side {
+  display: none;
+}
+.player.full.writing {
+  grid-template-columns: minmax(0, 1fr) 392px;
+  grid-template-areas: 'stage side';
+}
+.player.full .crop {
+  display: none;
+}
+.player.full[data-idle] > .stage {
+  cursor: none;
+}

@@ -1,0 +1,11 @@
+/* ---------------------------------------------------------------- the simple view (the player's ⋯ menu)
+   What a review needs stays: play, the timeline, the sound, how it looks on a phone, notes, the decision. The rest is
+   hidden, not switched off: every key works as before. */
+.player.simple :is(.adv, .p-tools, .tr-edge, .tr-mark, .tr-zoom, .dock-foot),
+.player.simple .transport > .group > :is(.vsep, .select),
+.player.simple .tc .sub {
+  display: none;
+}
+.player.simple .tc {
+  min-width: 0;
+}

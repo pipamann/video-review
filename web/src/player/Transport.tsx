@@ -31,6 +31,8 @@ interface TransportProps {
   phone: PhoneView;
   /** Which copy of the version plays, and the choice of it (useQuality.ts); none before there is a video. */
   quality?: Quality;
+  /** The picture on the whole screen; none where the browser can't. */
+  onFullscreen?: () => void;
   /** I / O from the buttons, as the keys do them (an in after the out starts a new section). */
   onIn?: (f: number) => void;
   onOut?: (f: number) => void;
@@ -71,7 +73,7 @@ function TransportTimecode({ pb, fps, N, srcMap, srcFile }: Pick<TransportProps,
   );
 }
 
-export function Transport({ pb, fps, N, srcMap, srcFile, presets, preset, onPreset, phone, quality, onIn, onOut, zoomSlot }: TransportProps) {
+export function Transport({ pb, fps, N, srcMap, srcFile, presets, preset, onPreset, phone, quality, onFullscreen, onIn, onOut, zoomSlot }: TransportProps) {
   const { playing, revSpeed, rate, inPt, outPt, loop, muted } = pb;
   // the frame on screen when a button is pressed: only the timecode follows playback frame by frame
   const frame = () => pb.live.get();
@@ -87,7 +89,7 @@ export function Transport({ pb, fps, N, srcMap, srcFile, presets, preset, onPres
       <div className="group">
         <IconButton className="btn sm icon-only ghost tr-edge" label={t('First frame')} shortcut="Home" icon="first" onClick={() => pb.seek(0)} />
         <IconButton
-          className="btn sm icon-only ghost"
+          className="btn sm icon-only ghost adv"
           label={t('Previous frame')}
           tip={t('Previous frame (⇧ 10 back)')}
           shortcut="←"
@@ -104,7 +106,7 @@ export function Transport({ pb, fps, N, srcMap, srcFile, presets, preset, onPres
           onClick={() => (running ? pb.pause() : pb.play())}
         />
         <IconButton
-          className="btn sm icon-only ghost"
+          className="btn sm icon-only ghost adv"
           label={t('Next frame')}
           tip={t('Next frame (⇧ 10 ahead)')}
           shortcut="→"
@@ -141,7 +143,7 @@ export function Transport({ pb, fps, N, srcMap, srcFile, presets, preset, onPres
           </button>
         </Tip>
         <IconButton
-          className={`btn sm ghost icon-only ${loop ? 'on' : ''}`}
+          className={`btn sm ghost icon-only adv ${loop ? 'on' : ''}`}
           label={t('Loop')}
           tip={t('Loop the marked section, or the whole video')}
           shortcut="R"
@@ -219,6 +221,17 @@ export function Transport({ pb, fps, N, srcMap, srcFile, presets, preset, onPres
           }
           items={phoneItems(phone)}
         />
+        {onFullscreen && (
+          <IconButton
+            className="btn sm ghost icon-only"
+            label={t('Full screen')}
+            shortcut="F"
+            icon="expand"
+            size={15}
+            onClick={onFullscreen}
+            data-testid="fullscreen"
+          />
+        )}
       </div>
     </div>
   );

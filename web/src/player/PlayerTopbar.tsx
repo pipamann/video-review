@@ -48,6 +48,9 @@ interface PlayerTopbarProps {
   strip?: ReactNode;
   /** The frame on screen (the agent's "Quick check: render only this part"). */
   frameNow?: () => number;
+  /** The simple view (styles/simple.css) is on; ⋯ turns it on and off. */
+  simple?: boolean;
+  onSimple?: () => void;
   /** Its project is archived (lib/archived.ts): the banner stands where the next step does; `onRestore` for who may. */
   archived?: { onRestore?: () => void } | null;
   /** The video's agent work (the version picker says who made each version), and what the strip speaks of now (the
@@ -76,6 +79,8 @@ export const PlayerTopbar = memo(function PlayerTopbar({
   phone = false,
   strip = null,
   frameNow,
+  simple = false,
+  onSimple,
   archived = null,
   runs,
   run = null,
@@ -181,6 +186,8 @@ export const PlayerTopbar = memo(function PlayerTopbar({
         sideOffset={6}
         trigger={<IconButton className="btn sm icon-only ghost" label={t('More')} icon="more" side="bottom" />}
         items={[
+          !phone && onSimple && { label: t('Simple view'), checked: simple, onClick: onSimple },
+          'sep',
           // the sample takes no versions but its own (the server refuses them)
           uploaded && !summary.sample && allowed('upload') && { label: t('Upload new version…'), icon: 'upload', onClick: () => picker.current?.click() },
           // desktop has its Share button; the phone's strip has no room for it

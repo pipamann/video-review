@@ -90,6 +90,7 @@ import Stage, { type Pane } from './Stage.tsx';
 import Timeline from './Timeline.tsx';
 import { Transport } from './Transport.tsx';
 import { useDiff } from './useDiff.ts';
+import { useFullscreen } from './useFullscreen.ts';
 import { useOriginalStill } from './useOriginalStill.ts';
 import { type BSource, RATES, usePlayback } from './usePlayback.ts';
 import { usePlayerPrefs } from './usePlayerPrefs.ts';
@@ -113,8 +114,12 @@ const DAY_MS = 24 * 3600_000;
 /** A phone's drawing tools have a strip of their own under the picture (mobile.css: --h-touch + --sp-1, and so in
  * --stage-min while a note is written), as on a review link. */
 const PHONE_TOOLS = 48;
+/** Full screen's bar (fullbar.css), kept clear of the picture while a note is written: it may be drawn on to its edge. */
+const FULL_BAR = 64;
 /** "Not sent yet" in the notes panel: loaded once there is something to show in it. */
 const unsentUi = loader(() => import('./drafts/Unsent.tsx'));
+/** Full screen's bar: loaded when the player first goes full screen. */
+const fullBarCode = loader(() => import('./FullBar.tsx'));
 /** Publishing a final version (publish/Publishing.tsx): loaded when "Publish…" is chosen or the address asks for it. */
 const publishUi = loader(() => import('../publish/Publishing.tsx'));
 
@@ -454,6 +459,13 @@ function PlayerView({
   // the picture fills the screen and its bar comes with the tap, fading while it plays (SidewaysBar.tsx).
   const watching = phone && sideways;
   const bar = useBarAwake(watching, pb.playing || !!pb.revSpeed);
+  // A desk's full screen: the picture alone, its bar fading while nothing moves, resting or not (FullBar.tsx)
+  const full = useFullscreen();
+  const cinema = full.on && !phone;
+  const FullUI = useLoaded(fullBarCode, cinema);
+  const fullBar = useBarAwake(cinema, true);
+  // The simple view (styles/simple.css): the tools most reviews never touch are hidden, their keys still work
+  const simple = prefs.simple === true && !phone;
   const [flash, setFlash] = useState<{ n: number; playing: boolean } | null>(null);
   const tapPicture = usePictureTap(() => {
     const play = !(pb.playing || pb.revSpeed);
@@ -1254,6 +1266,7 @@ function PlayerView({
     compose: () => !recorder.active && openComposer(),
     verify: frozen ? () => {} : verify.start,
     togglePhone: () => setPref('phone', !prefs.phone),
+    fullscreen: () => !phone && full.can && full.toggle(),
     change: jumpChange,
     talk: () => !frozen && !recorder.active && walkie.start(),
     record: () => (!frozen && speech && m?.ready && !composer ? recorder.toggle() : undefined),
@@ -1590,7 +1603,12 @@ function PlayerView({
     <ReadOnlyScope value={frozen}>
       <main
         ref={mainRef}
-        className={phone ? `player phone-player ps-${sheet}${composer ? ' composing' : ''}${keyboard ? ' kb' : ''}` : 'player'}
+        className={
+          phone
+            ? `player phone-player ps-${sheet}${composer ? ' composing' : ''}${keyboard ? ' kb' : ''}`
+            : `player${simple ? ' simple' : ''}${cinema ? ` full${composer || unsent.asking ? ' writing' : ''}` : ''}`
+        }
+        data-idle={cinema && !fullBar.shown ? '' : undefined}
         style={{ '--ar': H / W } as CSSProperties}
       >
         <PlayerTopbar
@@ -1609,6 +1627,8 @@ function PlayerView({
           onVerify={verify.active ? undefined : verify.start}
           onPublish={allowed('post') ? onPublish : undefined}
           frameNow={pb.live.get}
+          simple={simple}
+          onSimple={() => setPref('simple', simple ? undefined : true)}
           runs={runs}
           run={stripRun}
           onAnswer={answer}
@@ -1631,15 +1651,31 @@ function PlayerView({
           phone={device}
           app={phoneView.app?.app ?? null}
           message={message}
-          reserveBottom={verify.active && !phone ? verifyRoom : drawStrip ? PHONE_TOOLS : 0}
+          reserveBottom={verify.active && !phone ? verifyRoom : drawStrip ? PHONE_TOOLS : cinema && composer ? FULL_BAR : 0}
           reserveTop={ab && !verifying && !phone ? 52 : 0}
-          pad={phone ? (watching ? 0 : 10) : undefined}
+          pad={phone ? (watching ? 0 : 10) : cinema ? 0 : undefined}
           stack={stack}
-          onTap={phone && !(paneA.draw && paneA.draw.tool !== 'none') ? tapPicture : undefined}
+          onTap={(phone || cinema) && !(paneA.draw && paneA.draw.tool !== 'none') ? tapPicture : undefined}
         >
           {/* which copy plays, whenever it isn't the original: above what the stage's foot holds */}
           <QualityLabel q={quality} still={!!stillA} lift={verify.active && !phone ? verifyRoom : drawStrip ? PHONE_TOOLS : 0} />
-          {phone && flash && <TapFlash key={flash.n} playing={flash.playing} />}
+          {(phone || cinema) && flash && <TapFlash key={flash.n} playing={flash.playing} />}
+          {/* check mode and the walk through the notes have their own controls at the picture's foot */}
+          {cinema && FullUI && !verify.active && !walk && (
+            <FullUI.FullBar
+              key={ver.v}
+              pb={pb}
+              fps={fps}
+              N={N}
+              // the server keeps hover frames of the newest version only
+              sprite={ver.v === latestV && ver.hash ? spriteUrl(slug, renderKey(ver)) : null}
+              aspect={W / H}
+              shown={fullBar.shown}
+              onWake={fullBar.wake}
+              onNote={!composer && m?.ready && !recorder.active && !frozen ? openComposer : undefined}
+              onExit={full.toggle}
+            />
+          )}
           {/* writing a note, its drawing tools' strip holds the picture's foot: the bar comes back after */}
           {watching && !drawStrip && (
             <SidewaysBar
@@ -1733,7 +1769,8 @@ function PlayerView({
               preset={preset}
               onPreset={(id) => setPref(presetKey, id)}
               phone={phoneView}
-              quality={quality}
+              quality={simple ? undefined : quality}
+              onFullscreen={full.can ? full.toggle : undefined}
               onIn={markIn}
               onOut={markOut}
               zoomSlot={setZoomSlot}
@@ -1759,7 +1796,7 @@ function PlayerView({
             selected={selected}
             changes={diff?.ranges}
             retimes={diff?.retimes}
-            findings={findings}
+            findings={simple ? undefined : findings}
             onPickFinding={(key) => {
               const x = qa.suggestions?.find((q) => q.key === key);
               if (x) {
@@ -1860,8 +1897,8 @@ function PlayerView({
           // a phone's open sheet hides the row under the bar, its Check with it: the sheet's door is the raised one then
           checkPrimary={checkPrimary || (phone && topChecks && canCheck)}
           showAuthor={authors > 1}
-          transcriptTab={transcriptTab}
-          autoCheckFound={autoCheckFound}
+          transcriptTab={transcriptTab && !simple}
+          autoCheckFound={autoCheckFound && !simple}
           onCompose={openComposer}
           verifyCount={frozen ? 0 : verify.queue.length}
           changedHere={changedHere}
@@ -1911,7 +1948,7 @@ function PlayerView({
             />
           }
           // a phone without speech-to-text can't record feedback: no grey dot that does nothing in the sheet's head
-          record={frozen || (phone && !speech) ? null : <RecordButton rec={recorder} speech={speech} ready={!!m?.ready && !composer} compact />}
+          record={frozen || simple || (phone && !speech) ? null : <RecordButton rec={recorder} speech={speech} ready={!!m?.ready && !composer} compact />}
           recording={
             UnsentUI && unsentShown ? (
               <UnsentUI.Unsent

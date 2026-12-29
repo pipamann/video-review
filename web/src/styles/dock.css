@@ -35,9 +35,10 @@
     column-gap: var(--sp-2);
   }
 }
-/* Tighter still: the frame counter beside the timecode gives way (the timecode stays; notes carry their frames). */
+/* Tighter still: the frame counter beside the timecode and the menus' chevrons give way (the timecode stays; notes carry their frames). */
 @container (max-width: 760px) {
-  .transport .tc .sub {
+  .transport .tc .sub,
+  .transport .tr-chev {
     display: none;
   }
 }

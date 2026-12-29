@@ -19,6 +19,7 @@ import { Transport } from './Transport.tsx';
 import type { Playback } from './usePlayback.ts';
 import { usePlayerPrefs } from './usePlayerPrefs.ts';
 import { orientOf, presetById, presetsFor } from './zones.ts';
+import '../styles/simple.css';
 
 const noop = () => {};
 const NO_TRANSCRIPT = { base: null, onSeek: noop, onPlay: noop, edits: [] };
@@ -106,7 +107,7 @@ export function PlayerLoading({ slug, phone, ar, agent = false, versions = 1 }: 
   );
   return (
     <main
-      className={phone ? 'player phone-player ps-peek' : 'player'}
+      className={phone ? 'player phone-player ps-peek' : prefs.simple === true ? 'player simple' : 'player'}
       style={ar ? ({ '--ar': ar } as CSSProperties) : undefined}
       aria-busy="true"
       aria-label={t('Loading the player')}

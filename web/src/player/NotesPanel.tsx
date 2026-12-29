@@ -627,7 +627,7 @@ export function NotesPanel(p: NotesPanelProps) {
       align="end"
       trigger={
         <IconButton
-          className={`btn sm ghost icon-only ${listFilter || p.tag ? 'on' : ''}`}
+          className={`btn sm ghost icon-only adv ${listFilter || p.tag ? 'on' : ''}`}
           label={t('Filter')}
           icon="filter"
           size={16}
@@ -640,7 +640,7 @@ export function NotesPanel(p: NotesPanelProps) {
   const moreButton = (
     <Menu
       align="end"
-      trigger={<IconButton className="btn sm ghost icon-only" label={t('More')} icon="more" size={16} data-testid="notes-more" />}
+      trigger={<IconButton className="btn sm ghost icon-only adv" label={t('More')} icon="more" size={16} data-testid="notes-more" />}
       items={moreItems}
     />
   );
