@@ -1,4 +1,4 @@
-// The bar over the picture's foot in full screen (useFullscreen.ts): the timeline as a thin track (an embed's:
+// The bar over the picture's foot in theater mode and full screen (useFullscreen.ts): the timeline as a thin track (an embed's:
 // embed/Scrubber.tsx), play, the timecode, the sound, a note, and the way out. It comes with the pointer or a key and
 // goes 2.5 s later, also while the video rests: a paused frame is there to be looked at whole.
 import { type ComponentProps, useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { I } from '../ui/icons.tsx';
 import { IconButton } from '../ui/primitives.tsx';
 import { type FrameStore, useFrame } from './frameStore.ts';
 import { useBarAwake } from './SidewaysBar.tsx';
+import type { useFullscreen } from './useFullscreen.ts';
 import type { Playback } from './usePlayback.ts';
 import '../styles/embed.css';
 import '../styles/fullbar.css';
@@ -29,10 +30,12 @@ interface Props extends Pick<ComponentProps<typeof Scrubber>, 'sprite' | 'aspect
   N: number;
   /** A note on this frame; none for whoever can't write one now. */
   onNote?: () => void;
+  fullscreen: ReturnType<typeof useFullscreen>;
+  /** Leaves theater mode. */
   onExit: () => void;
 }
 
-export function FullBar({ pb, fps, N, sprite, aspect, onNote, onExit }: Props) {
+export function FullBar({ pb, fps, N, sprite, aspect, onNote, fullscreen, onExit }: Props) {
   const running = pb.playing || !!pb.revSpeed;
   // a drag on the track holds the bar up, the pointer resting or not
   const [scrubbing, setScrubbing] = useState(false);
@@ -99,14 +102,26 @@ export function FullBar({ pb, fps, N, sprite, aspect, onNote, onExit }: Props) {
             <I name="plus" size={14} /> {t('Note')}
           </button>
         )}
-        <IconButton
-          className="btn ghost icon-only em-btn"
-          label={t('Exit full screen')}
-          shortcut="F"
-          icon="fullscreenExit"
-          onClick={onExit}
-          data-testid="full-exit"
-        />
+        {fullscreen.can && (
+          <IconButton
+            className="btn ghost icon-only em-btn"
+            label={fullscreen.on ? t('Exit full screen') : t('Full screen')}
+            shortcut="⇧F"
+            icon={fullscreen.on ? 'fullscreenExit' : 'fullscreen'}
+            onClick={fullscreen.toggle}
+            data-testid="full-screen"
+          />
+        )}
+        {!fullscreen.on && (
+          <IconButton
+            className="btn ghost icon-only em-btn"
+            label={t('Exit theater mode')}
+            shortcut="F"
+            icon="shrink"
+            onClick={onExit}
+            data-testid="full-exit"
+          />
+        )}
       </div>
     </div>
   );

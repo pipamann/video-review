@@ -118,7 +118,7 @@ const PHONE_TOOLS = 48;
 const FULL_BAR = 64;
 /** "Not sent yet" in the notes panel: loaded once there is something to show in it. */
 const unsentUi = loader(() => import('./drafts/Unsent.tsx'));
-/** Full screen's bar: loaded when the player first goes full screen. */
+/** The bar of theater mode and full screen: loaded when the player first needs it. */
 const fullBarCode = loader(() => import('./FullBar.tsx'));
 /** Publishing a final version (publish/Publishing.tsx): loaded when "Publish…" is chosen or the address asks for it. */
 const publishUi = loader(() => import('../publish/Publishing.tsx'));
@@ -459,9 +459,15 @@ function PlayerView({
   // the picture fills the screen and its bar comes with the tap, fading while it plays (SidewaysBar.tsx).
   const watching = phone && sideways;
   const bar = useBarAwake(watching, pb.playing || !!pb.revSpeed);
-  // A desk's full screen: the picture alone, under a bar that fades (FullBar.tsx)
+  // A desk's theater mode (F): the picture alone in the window, under a bar that fades (FullBar.tsx). Full screen (⇧F)
+  // is the same on the whole screen, and goes back to the view it came from.
   const full = useFullscreen();
-  const cinema = full.on && !phone;
+  const [theater, setTheater] = useState(false);
+  const cinema = (theater || full.on) && !phone;
+  const toggleTheater = () => {
+    if (full.on) full.toggle();
+    setTheater(!cinema);
+  };
   const FullUI = useLoaded(fullBarCode, cinema);
   // The simple view (styles/simple.css): the tools most reviews never touch are hidden, their keys still work
   const simple = prefs.simple === true && !phone;
@@ -1233,6 +1239,8 @@ function PlayerView({
     escape: (typing, t) => {
       if (lightbox) return setLightbox(null);
       if (verify.active && !typing) return verify.exit();
+      // before the note below: leaving the mode must not cancel what is written
+      if (theater && !typing && !walk && !ab) return setTheater(false);
       if (composer && !typing) {
         setComposer(null);
         return dropNoteRange();
@@ -1265,6 +1273,7 @@ function PlayerView({
     compose: () => !recorder.active && openComposer(),
     verify: frozen ? () => {} : verify.start,
     togglePhone: () => setPref('phone', !prefs.phone),
+    theater: () => !phone && toggleTheater(),
     fullscreen: () => !phone && full.can && full.toggle(),
     change: jumpChange,
     talk: () => !frozen && !recorder.active && walkie.start(),
@@ -1668,7 +1677,8 @@ function PlayerView({
               sprite={sprite}
               aspect={W / H}
               onNote={!composer && m?.ready && !recorder.active && !frozen ? openComposer : undefined}
-              onExit={full.toggle}
+              fullscreen={full}
+              onExit={toggleTheater}
             />
           )}
           {/* writing a note, its drawing tools' strip holds the picture's foot: the bar comes back after */}
@@ -1765,7 +1775,7 @@ function PlayerView({
               onPreset={(id) => setPref(presetKey, id)}
               phone={phoneView}
               quality={simple ? undefined : quality}
-              onFullscreen={full.can ? full.toggle : undefined}
+              onTheater={toggleTheater}
               onIn={markIn}
               onOut={markOut}
               zoomSlot={setZoomSlot}

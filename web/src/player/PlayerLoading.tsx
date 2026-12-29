@@ -161,6 +161,7 @@ export function PlayerLoading({ slug, phone, ar, agent = false, versions = 1 }: 
             preset={preset}
             onPreset={noop}
             phone={phoneView}
+            onTheater={noop}
             zoomSlot={setZoomSlot}
           />
         )}

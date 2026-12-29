@@ -1,8 +1,8 @@
 # Lampo
 
 > **A modified copy, based on [Lampo](https://github.com/lampo-vr/lampo).** Changed since 2026-12-29: the player has a
-> full-screen mode (F) and a simple view (⋯ menu), and three dependencies are newer. Not an official release, and not
-> made or endorsed by Lampo's maintainers; for the original, go to their repository.
+> theater mode (F), full screen (⇧F) and a simple view (⋯ menu), and three dependencies are newer. Not an official
+> release, and not made or endorsed by Lampo's maintainers; for the original, go to their repository.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lampo-logo-on-dark.svg" />
