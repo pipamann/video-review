@@ -15,6 +15,12 @@
   display: grid;
   border-bottom: 1px solid var(--line);
 }
+/* dragged narrower than its words fit (SideGrip.tsx): the filter and ⋯ give way */
+@container notes-head (max-width: 335px) {
+  .side-title .adv {
+    display: none;
+  }
+}
 .side-title {
   display: flex;
   align-items: center;

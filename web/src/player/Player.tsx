@@ -85,6 +85,7 @@ import { ReviewHud } from './ReviewHud.tsx';
 import { RunStrip } from './RunStrip.tsx';
 import { RecordButton } from './record/RecordButton.tsx';
 import { recordUi, useRecordFeedback } from './record/useRecordFeedback.ts';
+import { SideGrip } from './SideGrip.tsx';
 import { SidewaysBar, scrollToNotes, TapFlash, useBarAwake, usePictureTap } from './SidewaysBar.tsx';
 import Stage, { type Pane } from './Stage.tsx';
 import Timeline from './Timeline.tsx';
@@ -1616,8 +1617,9 @@ function PlayerView({
             ? `player phone-player ps-${sheet}${composer ? ' composing' : ''}${keyboard ? ' kb' : ''}`
             : `player${simple ? ' simple' : ''}${cinema ? ` full${composer || unsent.asking ? ' writing' : ''}` : ''}`
         }
-        style={{ '--ar': H / W } as CSSProperties}
+        style={{ '--ar': H / W, '--side-w': prefs.side } as CSSProperties}
       >
+        {!phone && <SideGrip onWidth={(px) => setPref('side', px)} />}
         <PlayerTopbar
           phone={phone}
           data={data}

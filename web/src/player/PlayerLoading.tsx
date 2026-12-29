@@ -108,7 +108,7 @@ export function PlayerLoading({ slug, phone, ar, agent = false, versions = 1 }: 
   return (
     <main
       className={phone ? 'player phone-player ps-peek' : prefs.simple === true ? 'player simple' : 'player'}
-      style={ar ? ({ '--ar': ar } as CSSProperties) : undefined}
+      style={{ '--ar': ar || undefined, '--side-w': prefs.side } as CSSProperties}
       aria-busy="true"
       aria-label={t('Loading the player')}
     >

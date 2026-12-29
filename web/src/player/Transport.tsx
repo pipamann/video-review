@@ -143,7 +143,7 @@ export function Transport({ pb, fps, N, srcMap, srcFile, presets, preset, onPres
           </button>
         </Tip>
         <IconButton
-          className={`btn sm ghost icon-only adv ${loop ? 'on' : ''}`}
+          className={`btn sm ghost icon-only adv tr-loop ${loop ? 'on' : ''}`}
           label={t('Loop')}
           tip={t('Loop the marked section, or the whole video')}
           shortcut="R"

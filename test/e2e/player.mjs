@@ -1309,10 +1309,13 @@ try {
       // both groups on one line (their middles level) and nothing inside either wrapped
       const row = await page.$eval('.transport', (t) => ({
         h: Math.round(t.getBoundingClientRect().height),
-        mids: [...t.querySelectorAll(':scope > .group')].map((g) => {
-          const r = g.getBoundingClientRect();
-          return Math.round(r.top + r.height / 2);
-        }),
+        // (a group that gave way to the row has no box)
+        mids: [...t.querySelectorAll(':scope > .group')]
+          .filter((g) => g.getClientRects().length)
+          .map((g) => {
+            const r = g.getBoundingClientRect();
+            return Math.round(r.top + r.height / 2);
+          }),
         groups: [...t.querySelectorAll(':scope > .group')].map((g) => Math.round(g.getBoundingClientRect().height)),
       }));
       assert(
