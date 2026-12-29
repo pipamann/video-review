@@ -8,6 +8,7 @@ import { t } from '../i18n/index.ts';
 import { I } from '../ui/icons.tsx';
 import { IconButton } from '../ui/primitives.tsx';
 import { type FrameStore, useFrame } from './frameStore.ts';
+import { useBarAwake } from './SidewaysBar.tsx';
 import type { Playback } from './usePlayback.ts';
 import '../styles/embed.css';
 import '../styles/fullbar.css';
@@ -26,18 +27,16 @@ interface Props extends Pick<ComponentProps<typeof Scrubber>, 'sprite' | 'aspect
   pb: Playback;
   fps: number;
   N: number;
-  shown: boolean;
-  /** The pointer moved or a key was pressed: the bar stays up. */
-  onWake: () => void;
   /** A note on this frame; none for whoever can't write one now. */
   onNote?: () => void;
   onExit: () => void;
 }
 
-export function FullBar({ pb, fps, N, sprite, aspect, shown, onWake, onNote, onExit }: Props) {
+export function FullBar({ pb, fps, N, sprite, aspect, onNote, onExit }: Props) {
   const running = pb.playing || !!pb.revSpeed;
   // a drag on the track holds the bar up, the pointer resting or not
   const [scrubbing, setScrubbing] = useState(false);
+  const { shown, wake } = useBarAwake(true, true);
   const up = shown || scrubbing;
   // toasts stand above the bar (toasts.css): a note's "sent" would lie on the track
   useEffect(() => {
@@ -46,17 +45,17 @@ export function FullBar({ pb, fps, N, sprite, aspect, shown, onWake, onNote, onE
     return () => void root.removeProperty('--toast-lift');
   }, []);
   useEffect(() => {
-    onWake();
+    wake();
     // (a finger's tap makes no pointermove)
-    window.addEventListener('pointerdown', onWake);
-    window.addEventListener('pointermove', onWake);
-    window.addEventListener('keydown', onWake);
+    window.addEventListener('pointerdown', wake);
+    window.addEventListener('pointermove', wake);
+    window.addEventListener('keydown', wake);
     return () => {
-      window.removeEventListener('pointerdown', onWake);
-      window.removeEventListener('pointermove', onWake);
-      window.removeEventListener('keydown', onWake);
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('pointermove', wake);
+      window.removeEventListener('keydown', wake);
     };
-  }, [onWake]);
+  }, [wake]);
   return (
     <div className="full-bar" data-bar={up ? 'shown' : 'hidden'} data-testid="full-bar" inert={!up}>
       <Scrubber
@@ -68,7 +67,11 @@ export function FullBar({ pb, fps, N, sprite, aspect, shown, onWake, onNote, onE
         aspect={aspect}
         video={pb.videoRef.current}
         onSeek={(f) => pb.seek(f)}
-        onScrub={setScrubbing}
+        onScrub={(on) => {
+          // playing backwards (J) would run on under a held drag
+          if (on) pb.pause();
+          setScrubbing(on);
+        }}
         label={t('Timeline')}
       />
       <div className="em-row">

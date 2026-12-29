@@ -661,6 +661,6 @@
 .player.full .crop {
   display: none;
 }
-.player.full[data-idle] > .stage {
+.player.full > .stage:has(> .full-bar[data-bar='hidden']) {
   cursor: none;
 }

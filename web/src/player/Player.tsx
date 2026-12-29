@@ -459,11 +459,10 @@ function PlayerView({
   // the picture fills the screen and its bar comes with the tap, fading while it plays (SidewaysBar.tsx).
   const watching = phone && sideways;
   const bar = useBarAwake(watching, pb.playing || !!pb.revSpeed);
-  // A desk's full screen: the picture alone, its bar fading while nothing moves, resting or not (FullBar.tsx)
+  // A desk's full screen: the picture alone, under a bar that fades (FullBar.tsx)
   const full = useFullscreen();
   const cinema = full.on && !phone;
   const FullUI = useLoaded(fullBarCode, cinema);
-  const fullBar = useBarAwake(cinema, true);
   // The simple view (styles/simple.css): the tools most reviews never touch are hidden, their keys still work
   const simple = prefs.simple === true && !phone;
   const [flash, setFlash] = useState<{ n: number; playing: boolean } | null>(null);
@@ -1608,7 +1607,6 @@ function PlayerView({
             ? `player phone-player ps-${sheet}${composer ? ' composing' : ''}${keyboard ? ' kb' : ''}`
             : `player${simple ? ' simple' : ''}${cinema ? ` full${composer || unsent.asking ? ' writing' : ''}` : ''}`
         }
-        data-idle={cinema && !fullBar.shown ? '' : undefined}
         style={{ '--ar': H / W } as CSSProperties}
       >
         <PlayerTopbar
@@ -1658,7 +1656,7 @@ function PlayerView({
           onTap={(phone || cinema) && !(paneA.draw && paneA.draw.tool !== 'none') ? tapPicture : undefined}
         >
           {/* which copy plays, whenever it isn't the original: above what the stage's foot holds */}
-          <QualityLabel q={quality} still={!!stillA} lift={verify.active && !phone ? verifyRoom : drawStrip ? PHONE_TOOLS : 0} />
+          <QualityLabel q={quality} still={!!stillA} lift={verify.active && !phone ? verifyRoom : drawStrip ? PHONE_TOOLS : cinema ? FULL_BAR : 0} />
           {(phone || cinema) && flash && <TapFlash key={flash.n} playing={flash.playing} />}
           {/* check mode and the walk through the notes have their own controls at the picture's foot */}
           {cinema && FullUI && !verify.active && !walk && (
@@ -1667,11 +1665,8 @@ function PlayerView({
               pb={pb}
               fps={fps}
               N={N}
-              // the server keeps hover frames of the newest version only
-              sprite={ver.v === latestV && ver.hash ? spriteUrl(slug, renderKey(ver)) : null}
+              sprite={sprite}
               aspect={W / H}
-              shown={fullBar.shown}
-              onWake={fullBar.wake}
               onNote={!composer && m?.ready && !recorder.active && !frozen ? openComposer : undefined}
               onExit={full.toggle}
             />
