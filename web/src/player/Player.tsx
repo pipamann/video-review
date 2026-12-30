@@ -464,12 +464,14 @@ function PlayerView({
   // is the same on the whole screen, and goes back to the view it came from.
   const full = useFullscreen();
   const [theater, setTheater] = useState(false);
-  const cinema = (theater || full.on) && !phone;
+  const alone = (theater || full.on) && !phone;
   const toggleTheater = () => {
     if (full.on) full.toggle();
-    setTheater(!cinema);
+    setTheater(!alone);
   };
-  const FullUI = useLoaded(fullBarCode, cinema);
+  const FullUI = useLoaded(fullBarCode, alone);
+  // the usual controls go once the bar that stands in for them is here
+  const cinema = alone && !!FullUI;
   // The simple view (styles/simple.css): the tools most reviews never touch are hidden, their keys still work
   const simple = prefs.simple === true && !phone;
   const [flash, setFlash] = useState<{ n: number; playing: boolean } | null>(null);
@@ -1067,6 +1069,8 @@ function PlayerView({
     const was = linked.current;
     if (was.focus === focus && was.startFrame === startFrame && was.startV === startV && was.verifyAt === verifyAt && was.atAgent === atAgent) return;
     linked.current = { focus, startFrame, startV, verifyAt, atAgent };
+    // what it opens stands beside the picture
+    setTheater(false);
     if (atAgent && !was.atAgent) {
       setView('agent');
       if (phone) setSheet((x) => (x === 'peek' ? 'half' : x));
@@ -1216,6 +1220,7 @@ function PlayerView({
     return true;
   };
   const showUnsent = () => {
+    setTheater(false);
     setView('notes');
     if (phone) setSheet((x) => (x === 'peek' ? 'half' : x));
     requestAnimationFrame(() => document.querySelector('[data-testid=unsent]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
@@ -1241,7 +1246,7 @@ function PlayerView({
       if (lightbox) return setLightbox(null);
       if (verify.active && !typing) return verify.exit();
       // before the note below: leaving the mode must not cancel what is written
-      if (theater && !typing && !walk && !ab) return setTheater(false);
+      if (theater && !typing && (composer || (!walk && !ab))) return setTheater(false);
       if (composer && !typing) {
         setComposer(null);
         return dropNoteRange();
