@@ -93,12 +93,15 @@ test('the phones: bodies around their screens, turned for a landscape video, the
 
 // A 9:16 video as the apps show it. iPhone 15/16: screenshots of 31 December 2026 (kadenzo.app/tools/safe-zone-checker);
 // iPhone 13 Pro: a Reel with a ruler on it, 22 September 2026 (github.com/AnotherPerspective/SafeZones).
+// iPhone 16 Pro Max: a screen recording laid over the film itself, 1 January 2027; a Reel opened from its post, which shows
+// all of it until then.
 test('where each app puts the picture, and what it cuts off the sides, as measured on iPhones', () => {
   const iphone15 = DEVICES[0];
   const iphone13 = { ...iphone15, w: 390, h: 844, safeTop: 47 };
   const measured: [AppId, Device, top: number, bottom: number, cut: number][] = [
     ['reels', iphone15, 0, 767, 48],
     ['reels', iphone13, 0, 761, 48],
+    ['reels', DEVICES[2], 0, 873, 56],
     ['tiktok', iphone15, 35, 734, 0],
     ['shorts', iphone15, 0, 752, 38],
     ['stories', iphone15, 59, 758, 0],
