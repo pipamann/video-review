@@ -127,7 +127,7 @@ export function FullBar({ pb, fps, N, sprite, aspect, onNote, fullscreen, onExit
             data-testid="full-screen"
           />
         )}
-        {!fullscreen.on && (
+        {!(fullscreen.on && fullscreen.can) && (
           <IconButton
             className="btn ghost icon-only em-btn"
             label={t('Exit theater mode')}

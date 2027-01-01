@@ -9,7 +9,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-0_5);
-  padding: var(--sp-8) var(--sp-4) var(--sp-2);
+  padding: var(--sp-8) max(var(--sp-4), env(safe-area-inset-right)) max(var(--sp-2), env(safe-area-inset-bottom)) max(var(--sp-4), env(safe-area-inset-left));
   background: linear-gradient(to top, color-mix(in srgb, var(--ink-0) 82%, transparent), color-mix(in srgb, var(--ink-0) 40%, transparent) 55%, transparent);
   color: var(--fg);
   transition: opacity var(--dur-slow) var(--ease-out);

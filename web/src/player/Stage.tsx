@@ -325,7 +325,7 @@ interface StageProps {
   children?: ReactNode;
 }
 
-/** What a tap on the stage leaves alone: it is theirs. */
+/** What a tap or a swipe on the stage leaves alone: it is theirs. */
 const OWN_TAP = 'button, a, input, select, textarea, [role=slider], [role=toolbar], svg.draw';
 
 /** Where the phone stands in the pane and what it shows: its body (scaled to fit), the screen, the picture's area. */
@@ -368,7 +368,7 @@ export default function Stage({
   const swipeHandlers = stack
     ? {
         onPointerDown: (e: ReactPointerEvent) => {
-          if (e.pointerType !== 'mouse') swipe.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+          if (e.pointerType !== 'mouse' && !(e.target as Element).closest(OWN_TAP)) swipe.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
         },
         onPointerUp: (e: ReactPointerEvent) => {
           const s = swipe.current;

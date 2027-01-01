@@ -1706,18 +1706,19 @@ try {
     assert(!out.length, out.join('\n'));
   });
 
+  // theater mode, on a desk and on a phone: the picture's size, whether something shows, the bar's state
+  const picture = () =>
+    page.$eval('.vbox video', (v) => {
+      const r = v.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height) };
+    });
+  const shown = (sel) => page.$eval(sel, (e) => e.getClientRects().length > 0).catch(() => false);
+  const bar = () => page.$eval('[data-testid=full-bar]', (e) => e.dataset.bar).catch(() => null);
   await check(
     'theater mode (F): the picture fills the window under a bar that fades; its track goes to ffmpeg’s frame; Esc keeps a note being written',
     async () => {
       await page.setViewport({ width: 1440, height: 800 });
       await openPlayer(long.slug);
-      const picture = () =>
-        page.$eval('.vbox video', (v) => {
-          const r = v.getBoundingClientRect();
-          return { w: Math.round(r.width), h: Math.round(r.height) };
-        });
-      const shown = (sel) => page.$eval(sel, (e) => e.getClientRects().length > 0).catch(() => false);
-      const bar = () => page.$eval('[data-testid=full-bar]', (e) => e.dataset.bar).catch(() => null);
       const before = await picture();
       await page.click('[data-testid=theater]');
       await page.waitForSelector('[data-testid=full-bar]');
@@ -1794,6 +1795,60 @@ try {
         `#/v/${enc(long.slug)}?f=12`,
       );
       await until(async () => await shown('.side'), 'the notes are back');
+    },
+  );
+
+  await check(
+    'theater mode on a phone: a button at the picture’s corner, the picture as wide as the screen; a note goes back for as long as it is written',
+    async () => {
+      await page.setViewport({ width: 390, height: 664, isMobile: true, hasTouch: true });
+      try {
+        await page.goto('about:blank');
+        await openPlayer(reel.slug);
+        const width = async () => (await picture()).w;
+        const before = await width();
+        await page.tap('.stage [data-testid=theater]');
+        await until(async () => (await width()) > 370, 'the picture fills the screen');
+        assert(before < 200, `it was small before: ${before}`);
+        for (const sel of ['.topbar', '.p-strip', '.dock', '.side', '.stage [data-testid=theater]'])
+          assert(!(await shown(sel)), `${sel} gives way to the picture`);
+        // every control of the bar is a finger's size and on the screen
+        const small = await page.$$eval('.full-bar button', (bs) =>
+          bs
+            .map((b) => b.getBoundingClientRect())
+            .filter((r) => r.width < 44 || r.height < 44 || r.left < 0 || r.right > innerWidth)
+            .map((r) => `${r.left} ${r.width}×${r.height}`),
+        );
+        assert(!small.length, `the bar's buttons: ${small.join(', ')}`);
+        await shot('theater-phone');
+        // the bar fades; a tap plays and brings it back
+        await until(async () => (await bar()) === 'hidden', 'the bar fades');
+        await page.touchscreen.tap(195, 200);
+        // (past a double tap's 300 ms, and before the clip ends by itself)
+        await until(async () => (await bar()) === 'shown' && (await page.$eval('.vbox video', (v) => v.currentTime > 0.4)), 'a tap plays, the bar is back');
+        await page.touchscreen.tap(195, 200);
+        await until(() => page.$eval('.vbox video', (v) => v.paused && !v.ended), 'another one pauses');
+        const leave = async () => {
+          if ((await bar()) !== 'shown') await page.touchscreen.tap(195, 200);
+          await until(async () => (await bar()) === 'shown', 'the bar');
+          await page.tap('[data-testid=full-exit]');
+          await until(async () => await shown('.dock'), 'the way out');
+        };
+        await leave();
+        assert((await width()) === before, 'as it was');
+        // a note: written in the usual view, then the picture alone again
+        await page.tap('.stage [data-testid=theater]');
+        await page.waitForSelector('[data-testid=full-note]');
+        await page.tap('[data-testid=full-note]');
+        await page.waitForSelector('.composer textarea');
+        assert((await shown('.side')) && (await shown('.dock')), 'the usual view to write in');
+        await page.tap('.composer-close');
+        await until(async () => (await width()) > 370, 'and back to the picture');
+        await leave();
+      } finally {
+        await page.setViewport({ width: 1440, height: 900, isMobile: false, hasTouch: false });
+        await page.goto('about:blank');
+      }
     },
   );
 

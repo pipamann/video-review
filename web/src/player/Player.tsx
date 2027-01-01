@@ -53,6 +53,7 @@ import { isOpen, type RunLike, runShown } from '../sessions/runWords.ts';
 import { useWakeChoice } from '../sessions/Wake.tsx';
 import { ShareModal } from '../share/ShareModal.tsx';
 import { I } from '../ui/icons.tsx';
+import { IconButton } from '../ui/primitives.tsx';
 import { Button, EmptyState } from '../ui/system.tsx';
 import { asksWithPicks } from './AskCard.tsx';
 import { AutoCheck, FINDING } from './AutoCheck.tsx';
@@ -345,7 +346,7 @@ function PlayerView({
   const presetList = presetsFor(W, H);
   const presetKey = `preset.${orient}`;
   // Two choices, each drawing one thing (playerPrefs.ts): the safe zones over the picture (per orientation, G), and the
-  // phone view (V) — Off, Full height or an app's interface around the picture — on the phone picked last.
+  // phone view (V) — Off, Whole picture or an app's interface around it — on the phone picked last.
   const preset = presetById(presetList.some((p) => p.id === prefs[presetKey]) ? prefs[presetKey] : 'none');
   const model = deviceById(prefs.device);
   const device = prefs.phone ? model : null;
@@ -357,7 +358,7 @@ function PlayerView({
     apps,
     onView: (choice) => {
       if (choice === 'off') return setPref('phone', false);
-      // a landscape video has no app to show: its Full height leaves the app vertical videos are shown in alone
+      // a landscape video has no app to show: its Whole picture leaves the app vertical videos are shown in alone
       if (apps.length) setPref('phoneApp', choice);
       if (!prefs.phone) setPref('phone', true);
     },
@@ -460,18 +461,9 @@ function PlayerView({
   // the picture fills the screen and its bar comes with the tap, fading while it plays (SidewaysBar.tsx).
   const watching = phone && sideways;
   const bar = useBarAwake(watching, pb.playing || !!pb.revSpeed);
-  // A desk's theater mode (F): the picture alone in the window, under a bar that fades (FullBar.tsx). Full screen (⇧F)
-  // is the same on the whole screen, and goes back to the view it came from.
+  // Theater mode (F, or the button at the corner of a phone's picture) and full screen (⇧F): below, `alone`
   const full = useFullscreen();
   const [theater, setTheater] = useState(false);
-  const alone = (theater || full.on) && !phone;
-  const toggleTheater = () => {
-    if (full.on) full.toggle();
-    setTheater(!alone);
-  };
-  const FullUI = useLoaded(fullBarCode, alone);
-  // the usual controls go once the bar that stands in for them is here
-  const cinema = alone && !!FullUI;
   // The simple view (styles/simple.css): the tools most reviews never touch are hidden, their keys still work
   const simple = prefs.simple === true && !phone;
   const [flash, setFlash] = useState<{ n: number; playing: boolean } | null>(null);
@@ -1213,6 +1205,20 @@ function PlayerView({
   const UnsentUI = useLoaded(unsentUi, unsent.drafts.length > 0 || !!unsent.asking || hasDrafts);
   // "Not sent yet" is on screen: its Send is the raised action (the composer's while a note is written).
   const unsentShown = !!UnsentUI && (unsent.drafts.length > 0 || !!unsent.asking || (unsent.recordings.length > 0 && !!RecordUI));
+  // Theater mode: the picture alone in the window, under a bar that fades (FullBar.tsx). Full screen is the same on the
+  // whole screen, and goes back to the view it came from. While a note is written (or its send asks about the agent) the
+  // notes stand beside the picture. A phone has no room for both: then, and while fixes are checked or the notes walked
+  // through, it is back in its usual view.
+  const writing = !!composer || !!unsent.asking;
+  const beside = phone && (writing || verify.active || !!walk);
+  const alone = (theater || full.on) && !beside;
+  const toggleTheater = () => {
+    if (full.on) full.toggle();
+    setTheater(!alone);
+  };
+  const FullUI = useLoaded(fullBarCode, alone);
+  // the usual controls go once the bar that stands in for them is here
+  const cinema = alone && !!FullUI;
   // A recording's draft sent on its own (its card's Send): the same send with its id, as a typed draft's.
   const sendOneDraft = (id: string) => {
     if (unsent.sending || unsent.asking) return false;
@@ -1279,8 +1285,8 @@ function PlayerView({
     compose: () => !recorder.active && openComposer(),
     verify: frozen ? () => {} : verify.start,
     togglePhone: () => setPref('phone', !prefs.phone),
-    theater: () => !phone && toggleTheater(),
-    fullscreen: () => !phone && full.can && full.toggle(),
+    theater: () => !beside && toggleTheater(),
+    fullscreen: () => full.can && full.toggle(),
     change: jumpChange,
     talk: () => !frozen && !recorder.active && walkie.start(),
     record: () => (!frozen && speech && m?.ready && !composer ? recorder.toggle() : undefined),
@@ -1617,11 +1623,9 @@ function PlayerView({
     <ReadOnlyScope value={frozen}>
       <main
         ref={mainRef}
-        className={
-          phone
-            ? `player phone-player ps-${sheet}${composer ? ' composing' : ''}${keyboard ? ' kb' : ''}`
-            : `player${simple ? ' simple' : ''}${cinema ? ` full${composer || unsent.asking ? ' writing' : ''}` : ''}`
-        }
+        className={`player${
+          phone ? ` phone-player ps-${sheet}${composer ? ' composing' : ''}${keyboard ? ' kb' : ''}` : simple ? ' simple' : ''
+        }${cinema ? ` full${writing ? ' writing' : ''}` : ''}`}
         style={{ '--ar': H / W, '--side-w': prefs.side } as CSSProperties}
       >
         {!phone && <SideGrip onWidth={(px) => setPref('side', px)} />}
@@ -1667,7 +1671,7 @@ function PlayerView({
           message={message}
           reserveBottom={verify.active && !phone ? verifyRoom : drawStrip ? PHONE_TOOLS : cinema && composer ? FULL_BAR : 0}
           reserveTop={ab && !verifying && !phone ? 52 : 0}
-          pad={phone ? (watching ? 0 : 10) : cinema ? 0 : undefined}
+          pad={cinema || watching ? 0 : phone ? 10 : undefined}
           stack={stack}
           onTap={(phone || cinema) && !(paneA.draw && paneA.draw.tool !== 'none') ? tapPicture : undefined}
         >
@@ -1684,12 +1688,17 @@ function PlayerView({
               sprite={sprite}
               aspect={W / H}
               onNote={!composer && m?.ready && !recorder.active && !frozen ? openComposer : undefined}
-              fullscreen={full}
+              // a phone's picture is as wide as the screen already: one way in, one way out
+              fullscreen={phone ? { ...full, can: false } : full}
               onExit={toggleTheater}
             />
           )}
+          {/* (held sideways the picture has the whole screen already) */}
+          {phone && !watching && !cinema && !beside && (
+            <IconButton className="btn ghost icon-only stage-full" label={t('Theater mode')} icon="expand" onClick={toggleTheater} data-testid="theater" />
+          )}
           {/* writing a note, its drawing tools' strip holds the picture's foot: the bar comes back after */}
-          {watching && !drawStrip && (
+          {watching && !cinema && !drawStrip && (
             <SidewaysBar
               pb={pb}
               fps={fps}

@@ -1,7 +1,7 @@
 # Lampo
 
 > **A modified copy, based on [Lampo](https://github.com/lampo-vr/lampo).** Changed since 2026-12-29: the player has a
-> theater mode (F), full screen (⇧F) and a simple view (⋯ menu), the phone view places the
+> theater mode (F, a phone has a button for it), full screen (⇧F) and a simple view (⋯ menu), the phone view places the
 > picture as the apps were measured to, and three dependencies are newer. Not an official release, and not made or
 > endorsed by Lampo's maintainers; for the original, go to their repository.
 

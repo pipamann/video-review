@@ -644,7 +644,8 @@
   }
 }
 
-/* theater mode and full screen (Player.tsx: `cinema`): the picture alone; while a note is written, the notes' panel beside it */
+/* theater mode and full screen (Player.tsx: `cinema`): the picture alone; while a note is written, the notes' panel beside it
+   (a phone: mobile.css) */
 .player.full {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);

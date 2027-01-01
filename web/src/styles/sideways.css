@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------- the picture under a finger (player/SidewaysBar.tsx)
-   Both inside the stage, its dark ground in both themes: what a tap did, for a moment in the picture's middle, and a
-   phone held sideways, the bar over the picture's foot. */
+   All inside the stage, its dark ground in both themes: what a tap did, for a moment in the picture's middle, the corner
+   button to the picture alone (theater mode, Player.tsx), and a phone held sideways, the bar over the picture's foot. */
 
 .tap-flash {
   position: absolute;
@@ -36,6 +36,18 @@
     opacity: 0;
     transform: translate(-50%, -50%) scale(1.15);
   }
+}
+
+.stage-full.btn.ghost {
+  position: absolute;
+  right: var(--sp-1);
+  bottom: var(--sp-1);
+  z-index: 6;
+  width: var(--h-touch);
+  height: var(--h-touch);
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--ink-0) 60%, transparent);
+  color: var(--fg);
 }
 
 /* The bar: one slim row on a shade that darkens the picture's foot, clear of the notch and the home indicator. Only its

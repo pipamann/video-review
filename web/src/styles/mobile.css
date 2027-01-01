@@ -627,6 +627,36 @@
     height: 100dvh;
     padding-bottom: 0;
   }
+  /* Theater mode (player.css `.player.full`): the picture's row alone on the screen, the page's ground dark with it — it
+     shows behind the clock and the browser's own bar. The bar has room for the time, not for the whole length beside it;
+     which copy plays is not said on a picture as wide as the screen, how far one has loaded is, at its top. */
+  .player.phone-player.full {
+    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'stage';
+    overflow: hidden;
+  }
+  .player.phone-player.full > :is(.topbar, .p-strip, .run-slot, .dock, .side),
+  .phone-player.full :is(.em-total, .q-label:not(.loading)) {
+    display: none;
+  }
+  .phone-player.full .q-label {
+    bottom: auto;
+    top: max(var(--sp-3), env(safe-area-inset-top));
+  }
+  /* the bar's controls and its track a finger's size */
+  .phone-player .full-bar {
+    --h: var(--h-touch);
+  }
+  .phone-player .full-bar .em-scrub {
+    height: var(--h-lg);
+  }
+  .phone-player .full-bar .em-play {
+    flex: none;
+  }
+  html:has(.phone-player.full) body {
+    background: var(--film-view);
+  }
   /* A short screen — an iPhone in Safari keeps about 660 px under its bars — can't hold the whole dock and a picture
      worth looking at (it got 105 px). At rest the play button is a step smaller; with the notes open the timecode's
      line and the active filter's line step aside too (each note says its time; the filter is in the full sheet), and
