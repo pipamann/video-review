@@ -1,8 +1,9 @@
 # Lampo
 
 > **A modified copy, based on [Lampo](https://github.com/lampo-vr/lampo).** Changed since 2026-12-29: the player has a
-> theater mode (F), full screen (⇧F) and a simple view (⋯ menu), and three dependencies are newer. Not an official
-> release, and not made or endorsed by Lampo's maintainers; for the original, go to their repository.
+> theater mode (F), full screen (⇧F) and a simple view (⋯ menu), the phone view places the
+> picture as the apps were measured to, and three dependencies are newer. Not an official release, and not made or
+> endorsed by Lampo's maintainers; for the original, go to their repository.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lampo-logo-on-dark.svg" />
@@ -82,7 +83,7 @@ the exact frame and what's on it. Lampo turns review into data an agent can act 
   easing to a rest or an end card — or like a problem: motion that stops dead or jumps ahead while the sound goes on. **Ask the agent** turns it into a note;
   **That's intended** puts it away on that video, in later versions too.
 - **Safe zones, phone view, compare.** Overlays for Reels, TikTok, Shorts, Stories and title/action safe. A real-size
-  phone (iPhone, SE, Pixel) showing the video full height or inside each app's interface, with or without the zones over it. Compare any two versions (<kbd>B</kbd>) side by side, with a wipe, or one over the other as a
+  phone (iPhone, SE, Pixel) showing the whole video or each app's interface around it, with or without the zones over it. Compare any two versions (<kbd>B</kbd>) side by side, with a wipe, or one over the other as a
   difference or onion skin, locked to the frame.
 - **Review mode** (<kbd>N</kbd>) steps through the open notes, each on its exact frame, for going through a cut with
   someone watching. Notes read as threads: replies with their authors, status changes as one line each.

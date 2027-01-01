@@ -1052,8 +1052,8 @@ const owner: Record<Exclude<Key, ClientKey>, string> = {
   'Full screen': 'Vollbild',
   'full screen (Esc leaves it)': 'Vollbild (Esc beendet es)',
   'Simple view': 'Einfache Ansicht',
-  // the phone view: Full height or an app around the picture, and the apps' own words as their German versions say them
-  'Full height': 'Volle Höhe',
+  // the phone view: the whole picture or an app around it, and the apps' own words as their German versions say them
+  'Whole picture': 'Ganzes Bild',
   'Phone view: {view} · {device}': 'Smartphone-Ansicht: {view} · {device}',
   TikTok: 'TikTok',
   'YouTube Shorts': 'YouTube Shorts',
@@ -1067,7 +1067,6 @@ const owner: Record<Exclude<Key, ClientKey>, string> = {
   'phone::9:41 AM': '09:41',
   'phone::Behind the scenes of our new spot. Swipe': 'Hinter den Kulissen unseres neuen Spots. Wisch',
   'phone::through and tell us your favourite frame': 'durch und sag uns deinen Lieblingsframe',
-  'phone::Dislike': 'Mag nicht',
   'phone::Every frame of our new spot, one by one.': 'Jeder Frame unseres neuen Spots, einer nach dem anderen.',
   'phone::Follow': 'Folgen',
   'phone::Following': 'Folge ich',
@@ -1079,7 +1078,6 @@ const owner: Record<Exclude<Key, ClientKey>, string> = {
   'phone::Original audio · {name}': 'Originalton · {name}',
   'phone::Profile': 'Profil',
   'phone::Reels': 'Reels',
-  'phone::Remix': 'Remixen',
   'phone::Send message': 'Nachricht senden',
   'phone::Share': 'Teilen',
   'phone::Shorts': 'Shorts',
